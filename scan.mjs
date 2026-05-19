@@ -259,7 +259,14 @@ export async function fetchText(url) {
   try {
     const res = await fetch(url, {
       signal: controller.signal,
-      headers: { 'User-Agent': 'career-ops-scanner/1.0' },
+      headers: {
+        // YC's workatastartup.com edge enforces an Accept-header allowlist and rejects
+        // the Node fetch default `Accept: */*` with HTTP 406. Send a browser-shaped
+        // Accept + UA so HTML pages render.
+        'User-Agent': 'Mozilla/5.0 (compatible; career-ops-scanner/1.0)',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.5',
+      },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.text();
